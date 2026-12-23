@@ -77,18 +77,9 @@ fun TypingMasterApp() {
             prefs.getInt("practice_$key", 0)
         }
     }
-    val target = when (language) {
-        "English" -> when (difficulty) {
-            "Intermediate" -> "Good typing requires steady rhythm, careful attention, and regular practice. Focus on accuracy first, then gradually improve your speed."
-            "Advanced" -> "Consistent practice develops efficient muscle memory, reduces hesitation, and improves precision. Challenge yourself with longer sentences and varied vocabulary."
-            else -> "I practice typing every day. I take my time, press each key carefully, and try to make fewer mistakes."
-        }
-        else -> when (difficulty) {
-            "Intermediate" -> "নিয়মিত অনুশীলন, মনোযোগ এবং সঠিক ছন্দ বজায় রাখলে টাইপিংয়ের দক্ষতা বাড়ে। প্রথমে নির্ভুলতার দিকে খেয়াল করুন, পরে গতি বাড়ান।"
-            "Advanced" -> "ধারাবাহিক অনুশীলনের মাধ্যমে আঙুলের দক্ষতা, মনোযোগ এবং নির্ভুলতা উন্নত হয়। দীর্ঘ বাক্য ও নতুন শব্দ দিয়ে নিজের দক্ষতা যাচাই করুন।"
-            else -> "আমি প্রতিদিন টাইপিং অনুশীলন করি। ধীরে ধীরে প্রতিটি অক্ষর লিখি এবং ভুল কমানোর চেষ্টা করি।"
-        }
-    }
+    var passageIndex by remember(language, difficulty) { mutableIntStateOf(0) }
+    val passages = remember(language, difficulty) { practicePassages(language, difficulty) }
+    val target = passages[passageIndex]
     val correct = typed.indices.count { it < target.length && typed[it] == target[it] }
     val errors = typed.length - correct
     val accuracy = if (typed.isEmpty()) 100 else correct * 100 / typed.length
@@ -244,7 +235,11 @@ fun TypingMasterApp() {
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Typing practice", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
-                Text(duration.toString() + " SECOND TEST", color = DeepPink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                TextButton(onClick = {
+                    val offset = (1 until passages.size).random()
+                    passageIndex = (passageIndex + offset) % passages.size
+                    resetSession()
+                }) { Text("↻ Refresh", color = DeepPink, fontWeight = FontWeight.Bold) }
             }
             Spacer(Modifier.height(10.dp))
             Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(22.dp)) {
@@ -339,4 +334,73 @@ private fun LanguageButton(label: String, selected: Boolean, modifier: Modifier,
         colors = ButtonDefaults.buttonColors(containerColor = if (selected) Pink else MaterialTheme.colorScheme.surface, contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 3.dp else 0.dp)
     ) { Text(label, fontWeight = FontWeight.Bold) }
+}
+
+private fun practicePassages(language: String, difficulty: String): List<String> {
+    return when (language) {
+        "English" -> when (difficulty) {
+            "Intermediate" -> listOf(
+                "Good typing requires steady rhythm, careful attention, and regular practice.",
+                "The morning sunlight filled the room as we opened the windows.",
+                "A thoughtful reader notices small details and remembers important ideas.",
+                "Learning a new skill takes patience, focus, and consistent effort.",
+                "The busy market becomes quieter when the afternoon rain begins.",
+                "Write each sentence carefully and keep a comfortable typing rhythm.",
+                "Our school library offers stories, science books, and useful dictionaries.",
+                "A short walk beside the river can make a peaceful afternoon."
+            )
+            "Advanced" -> listOf(
+                "Consistent practice develops efficient muscle memory, reduces hesitation, and improves precision.",
+                "Although the weather changed unexpectedly, the enthusiastic travelers continued their journey.",
+                "A well-organized schedule helps students balance responsibilities, interests, and personal goals.",
+                "Technology transforms communication, but clear language remains essential for meaningful understanding.",
+                "The researchers carefully examined several possibilities before presenting their final conclusions.",
+                "Complex problems often become manageable when divided into smaller, practical steps.",
+                "Curiosity encourages independent thinking and inspires creative approaches to unfamiliar challenges.",
+                "Throughout the year, volunteers coordinated educational activities for communities in remote areas."
+            )
+            else -> listOf(
+                "I practice typing every day. I take my time and try to make fewer mistakes.",
+                "The sun is bright. The sky is blue. Birds sing in the trees.",
+                "My book is on the table. I like to read a little every day.",
+                "We go to school in the morning and play in the afternoon.",
+                "A small cat sits near the door. It looks at the green garden.",
+                "I drink water and eat breakfast before I start my work.",
+                "The little river flows past our village and under the bridge.",
+                "My friend and I learn new words and write them in a notebook."
+            )
+        }
+        else -> when (difficulty) {
+            "Intermediate" -> listOf(
+                "নিয়মিত অনুশীলন ও মনোযোগের মাধ্যমে টাইপিংয়ের দক্ষতা বাড়ে।",
+                "সকালের আলো জানালা দিয়ে ঘরে প্রবেশ করল। আমরা পড়তে বসলাম।",
+                "বই পড়ার অভ্যাস মানুষের জ্ঞান ও চিন্তাশক্তি বৃদ্ধি করে।",
+                "প্রতিদিন কিছু সময় প্রকৃতির মাঝে হাঁটলে মন ভালো থাকে।",
+                "বৃষ্টির পর গ্রামের রাস্তায় গাছের পাতাগুলো উজ্জ্বল দেখায়।",
+                "প্রথমে নির্ভুলভাবে লিখুন, তারপর ধীরে ধীরে গতি বাড়ান।",
+                "আমাদের বিদ্যালয়ের পাঠাগারে নানা বিষয়ের বই রয়েছে।",
+                "বন্ধুদের সঙ্গে আলোচনা করলে নতুন বিষয় সহজে বোঝা যায়।"
+            )
+            "Advanced" -> listOf(
+                "ধারাবাহিক অনুশীলনের মাধ্যমে মনোযোগ, নির্ভুলতা এবং টাইপিংয়ের গতি উন্নত করা সম্ভব।",
+                "প্রযুক্তির ক্রমবিকাশ মানুষের যোগাযোগ ও শিক্ষার পদ্ধতিতে গুরুত্বপূর্ণ পরিবর্তন এনেছে।",
+                "পরিকল্পিত প্রচেষ্টা এবং আত্মবিশ্বাসের মাধ্যমে জটিল সমস্যার কার্যকর সমাধান খুঁজে পাওয়া যায়।",
+                "পরিবেশ সংরক্ষণ ও প্রাকৃতিক সম্পদের সুষ্ঠু ব্যবহার ভবিষ্যৎ প্রজন্মের জন্য অত্যন্ত গুরুত্বপূর্ণ।",
+                "বৈচিত্র্যময় শব্দভান্ডার ও দীর্ঘ বাক্য অনুশীলন করলে লেখার দক্ষতা ক্রমান্বয়ে বৃদ্ধি পায়।",
+                "গবেষকেরা বিভিন্ন তথ্য বিশ্লেষণ করে একটি নির্ভরযোগ্য সিদ্ধান্তে পৌঁছানোর চেষ্টা করেন।",
+                "সৃজনশীল চিন্তাভাবনা এবং বাস্তব অভিজ্ঞতা নতুন সম্ভাবনার দ্বার উন্মুক্ত করে।",
+                "সমাজের উন্নয়নে শিক্ষার পাশাপাশি দায়িত্বশীলতা ও পারস্পরিক সহযোগিতার প্রয়োজন রয়েছে।"
+            )
+            else -> listOf(
+                "আমি প্রতিদিন টাইপিং অনুশীলন করি। ধীরে ধীরে লিখি এবং ভুল কমানোর চেষ্টা করি।",
+                "আজ আকাশ নীল। সকালে পাখি গান গায়।",
+                "আমার একটি বই আছে। আমি বই পড়তে ভালোবাসি।",
+                "আমরা সকালে স্কুলে যাই। বিকেলে মাঠে খেলি।",
+                "ছোট বিড়ালটি দরজার পাশে বসে আছে।",
+                "আমি পানি পান করি এবং সকালে নাশতা করি।",
+                "আমাদের গ্রামে একটি নদী আছে। নদীর পাশে গাছ আছে।",
+                "আমি ও আমার বন্ধু নতুন শব্দ শিখি।"
+            )
+        }
+    }
 }
