@@ -49,6 +49,13 @@ fun TypingMasterApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("typing_master_stats", Context.MODE_PRIVATE) }
     var language by remember { mutableStateOf("English") }
+    var difficulty by remember { mutableStateOf(prefs.getString("difficulty", "Beginner") ?: "Beginner") }
+    var darkMode by remember { mutableStateOf(prefs.getBoolean("dark_mode", false)) }
+    val ink = if (darkMode) Color(0xFFF7EAF0) else Ink
+    val muted = if (darkMode) Color(0xFFB9AAB2) else Muted
+    val pageBg = if (darkMode) Color(0xFF171219) else SurfaceBg
+    val panel = if (darkMode) Color(0xFF261D28) else Color.White
+    val softAccent = if (darkMode) Color(0xFF493044) else SoftPink
     var typed by remember { mutableStateOf("") }
     var seconds by remember { mutableIntStateOf(0) }
     var running by remember { mutableStateOf(false) }
@@ -62,10 +69,18 @@ fun TypingMasterApp() {
     LaunchedEffect(Unit) {
         todaySessions = if (prefs.getString("session_day", "") == today) prefs.getInt("today_sessions", 0) else 0
     }
-    val target = if (language == "English")
-        "Practice every day to become a faster and more accurate typist. Keep learning and enjoy every little improvement."
-    else
-        "প্রতিদিন অনুশীলন করলে বাংলা টাইপিং আরও দ্রুত ও নির্ভুল হবে। নিয়মিত চর্চা করুন এবং নিজের উন্নতি উপভোগ করুন।"
+    val target = when (language) {
+        "English" -> when (difficulty) {
+            "Intermediate" -> "Good typing requires steady rhythm, careful attention, and regular practice. Focus on accuracy first, then gradually improve your speed."
+            "Advanced" -> "Consistent practice develops efficient muscle memory, reduces hesitation, and improves precision. Challenge yourself with longer sentences and varied vocabulary."
+            else -> "I practice typing every day. I take my time, press each key carefully, and try to make fewer mistakes."
+        }
+        else -> when (difficulty) {
+            "Intermediate" -> "নিয়মিত অনুশীলন, মনোযোগ এবং সঠিক ছন্দ বজায় রাখলে টাইপিংয়ের দক্ষতা বাড়ে। প্রথমে নির্ভুলতার দিকে খেয়াল করুন, পরে গতি বাড়ান।"
+            "Advanced" -> "ধারাবাহিক অনুশীলনের মাধ্যমে আঙুলের দক্ষতা, মনোযোগ এবং নির্ভুলতা উন্নত হয়। দীর্ঘ বাক্য ও নতুন শব্দ দিয়ে নিজের দক্ষতা যাচাই করুন।"
+            else -> "আমি প্রতিদিন টাইপিং অনুশীলন করি। ধীরে ধীরে প্রতিটি অক্ষর লিখি এবং ভুল কমানোর চেষ্টা করি।"
+        }
+    }
     val correct = typed.indices.count { it < target.length && typed[it] == target[it] }
     val errors = typed.length - correct
     val accuracy = if (typed.isEmpty()) 100 else correct * 100 / typed.length
@@ -103,8 +118,8 @@ fun TypingMasterApp() {
         }
     }
 
-    MaterialTheme(colorScheme = lightColorScheme(primary = Pink, secondary = DeepPink, background = SurfaceBg, surface = Color.White, onSurface = Ink)) {
-        Column(Modifier.fillMaxSize().background(SurfaceBg).verticalScroll(rememberScrollState()).padding(20.dp)) {
+    MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = Pink, secondary = DeepPink, background = pageBg, surface = panel, onSurface = ink) else lightColorScheme(primary = Pink, secondary = DeepPink, background = pageBg, surface = panel, onSurface = ink)) {
+        Column(Modifier.fillMaxSize().background(pageBg).verticalScroll(rememberScrollState()).padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(shape = RoundedCornerShape(16.dp), color = SoftPink) {
                     Icon(Icons.Default.Keyboard, null, tint = DeepPink, modifier = Modifier.padding(12.dp).size(27.dp))
@@ -112,12 +127,13 @@ fun TypingMasterApp() {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Typing Master", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                    Text("Your daily typing workout", color = Muted, fontSize = 12.sp)
+                    Text("Your daily typing workout", color = muted, fontSize = 12.sp)
                 }
                 Surface(color = Color(0xFFE8F7EF), shape = RoundedCornerShape(30.dp)) {
-                    Text("● Offline", color = Color(0xFF248653), modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp), fontSize = 11.sp)
+                    Text(if (darkMode) "● Dark" else "● Light", color = Color(0xFF248653), modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp), fontSize = 11.sp)
                 }
             }
+            TextButton(onClick = { darkMode = !darkMode; prefs.edit().putBoolean("dark_mode", darkMode).apply() }) { Text(if (darkMode) "Switch to Light Mode" else "Switch to Dark Mode") }
             Spacer(Modifier.height(24.dp))
             Text("LET’S IMPROVE TODAY", color = DeepPink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Text("Every word makes you better.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
@@ -145,14 +161,27 @@ fun TypingMasterApp() {
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("Choose your language", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text("Choose your language", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ink)
             Spacer(Modifier.height(9.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LanguageButton("English", language == "English", Modifier.weight(1f)) { language = "English"; resetSession() }
                 LanguageButton("বাংলা", language == "বাংলা", Modifier.weight(1f)) { language = "বাংলা"; resetSession() }
             }
+            Spacer(Modifier.height(18.dp))
+            Text("Difficulty level", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ink)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("Beginner", "Intermediate", "Advanced").forEach { level ->
+                    FilterChip(selected = difficulty == level, onClick = {
+                        difficulty = level
+                        prefs.edit().putString("difficulty", level).apply()
+                        resetSession()
+                    }, label = { Text(level) },
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = softAccent, selectedLabelColor = DeepPink))
+                }
+            }
             Spacer(Modifier.height(20.dp))
-            Text("Test duration", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Text("Test duration", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = ink)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(30, 60, 120).forEach { option ->
@@ -163,15 +192,15 @@ fun TypingMasterApp() {
             }
             Spacer(Modifier.height(18.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Typing practice", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+                Text("Typing practice", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f))
                 Text(duration.toString() + " SECOND TEST", color = DeepPink, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(10.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(22.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(22.dp)) {
                 Column(Modifier.padding(17.dp)) {
                     Text("TYPE THIS TEXT", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(12.dp))
-                    Text(target, fontSize = 18.sp, lineHeight = 29.sp, color = Ink, fontWeight = FontWeight.Medium)
+                    Text(target, fontSize = 18.sp, lineHeight = 29.sp, color = ink, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(16.dp))
                     HorizontalDivider(color = SoftPink)
                     Spacer(Modifier.height(14.dp))
@@ -187,7 +216,7 @@ fun TypingMasterApp() {
                             }
                         }
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 92.dp),
-                        textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 17.sp, lineHeight = 27.sp),
+                        textStyle = androidx.compose.ui.text.TextStyle(color = ink, fontSize = 17.sp, lineHeight = 27.sp),
                         decorationBox = { inner ->
                             Box {
                                 if (typed.isEmpty()) Text("Start typing here…", color = Color.LightGray, fontSize = 16.sp)
@@ -195,7 +224,7 @@ fun TypingMasterApp() {
                             }
                         })
                     Spacer(Modifier.height(10.dp))
-                    Text(errors.toString() + " errors  •  " + typed.length + "/" + target.length + " characters", color = Muted, fontSize = 11.sp)
+                    Text("Level: " + difficulty + " • " + errors.toString() + " errors  •  " + typed.length + "/" + target.length + " characters", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { resetSession() }, colors = ButtonDefaults.buttonColors(containerColor = Pink), shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) { Text("Restart") }
@@ -229,7 +258,7 @@ fun TypingMasterApp() {
             Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     if (recentHistory.isBlank()) Text("Your completed tests will appear here.", color = Muted, fontSize = 12.sp)
-                    else recentHistory.lineSequence().filter { it.isNotBlank() }.take(5).forEach { entry -> Text(entry, color = Ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 5.dp)) }
+                    else recentHistory.lineSequence().filter { it.isNotBlank() }.take(5).forEach { entry -> Text(entry, color = ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 5.dp)) }
                 }
             }
             Spacer(Modifier.height(12.dp))
