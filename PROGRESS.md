@@ -45,3 +45,7 @@ Repository Actions variable:
 
 ## Build policy
 A failed build must be fixed before proceeding. Do not claim the app is device-tested until it has been installed and tested on a physical phone. Never expose signing secrets in source code or logs.
+
+## 1.3.0 — Random practice update
+- Added launcher icon and Refresh control for Bangla and English passages at three difficulty levels (8 passages per combination). Refresh excludes the current passage and resets the session.
+- Release signing uses existing workflow and secrets. Build verification and device testing pending.
