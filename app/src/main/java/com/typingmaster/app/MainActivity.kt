@@ -57,6 +57,7 @@ fun TypingMasterApp() {
     var totalSessions by remember { mutableIntStateOf(prefs.getInt("total_sessions", 0)) }
     var bestWpm by remember { mutableIntStateOf(prefs.getInt("best_wpm", 0)) }
     var todaySessions by remember { mutableIntStateOf(0) }
+    var recentHistory by remember { mutableStateOf(prefs.getString("recent_history", "") ?: "") }
     val today = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
     LaunchedEffect(Unit) {
         todaySessions = if (prefs.getString("session_day", "") == today) prefs.getInt("today_sessions", 0) else 0
@@ -82,10 +83,12 @@ fun TypingMasterApp() {
         val newToday = if (prefs.getString("session_day", "") == today) todaySessions + 1 else 1
         val newBest = maxOf(bestWpm, wpm)
         prefs.edit().putInt("total_sessions", newTotal).putInt("today_sessions", newToday)
-            .putString("session_day", today).putInt("best_wpm", newBest).apply()
+            .putString("session_day", today).putInt("best_wpm", newBest)
+            .putString("recent_history", (today + " • " + language + " • " + duration + "s • " + wpm + " WPM • " + accuracy + "%\n" + recentHistory).lineSequence().take(5).joinToString("\n")).apply()
         totalSessions = newTotal
         todaySessions = newToday
         bestWpm = newBest
+        recentHistory = prefs.getString("recent_history", "") ?: recentHistory
         sessionSaved = true
     }
 
@@ -221,6 +224,15 @@ fun TypingMasterApp() {
                 }
             }
             Spacer(Modifier.height(20.dp))
+            Text("RECENT PRACTICE", color = DeepPink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    if (recentHistory.isBlank()) Text("Your completed tests will appear here.", color = Muted, fontSize = 12.sp)
+                    else recentHistory.lineSequence().filter { it.isNotBlank() }.take(5).forEach { entry -> Text(entry, color = Ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 5.dp)) }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             Text(totalSessions.toString() + " total practice sessions saved", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
             Text("TYPING MASTER  •  VERSION 1.1.0", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
