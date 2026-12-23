@@ -41,7 +41,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    if: ${{ secrets.TYPING_KEYSTORE_BASE64 != '' && secrets.TYPING_KEYSTORE_PASSWORD != '' && secrets.TYPING_KEY_ALIAS != '' && secrets.TYPING_KEY_PASSWORD != '' }}
+    if: ${{ vars.ENABLE_SIGNED_RELEASE == 'true' }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
