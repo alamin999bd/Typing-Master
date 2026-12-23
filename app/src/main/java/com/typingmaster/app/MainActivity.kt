@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Calendar
 import java.util.Locale
 
 private val Pink = Color(0xFFE94F91)
@@ -64,10 +65,17 @@ fun TypingMasterApp() {
     var totalSessions by remember { mutableIntStateOf(prefs.getInt("total_sessions", 0)) }
     var bestWpm by remember { mutableIntStateOf(prefs.getInt("best_wpm", 0)) }
     var todaySessions by remember { mutableIntStateOf(0) }
+    var streakCount by remember { mutableIntStateOf(prefs.getInt("streak_count", 0)) }
+    var weeklyCounts by remember { mutableStateOf((0..6).map { 0 }) }
     var recentHistory by remember { mutableStateOf(prefs.getString("recent_history", "") ?: "") }
     val today = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()) }
     LaunchedEffect(Unit) {
         todaySessions = if (prefs.getString("session_day", "") == today) prefs.getInt("today_sessions", 0) else 0
+        weeklyCounts = (6 downTo 0).map { offset ->
+            val dayCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }
+            val key = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(dayCal.time)
+            prefs.getInt("practice_$key", 0)
+        }
     }
     val target = when (language) {
         "English" -> when (difficulty) {
@@ -97,11 +105,28 @@ fun TypingMasterApp() {
         val newTotal = totalSessions + 1
         val newToday = if (prefs.getString("session_day", "") == today) todaySessions + 1 else 1
         val newBest = maxOf(bestWpm, wpm)
-        prefs.edit().putInt("total_sessions", newTotal).putInt("today_sessions", newToday)
+        val lastPractice = prefs.getString("last_practice_day", "") ?: ""
+        val yesterdayCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
+        val yesterday = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.time)
+        val newStreak = when (lastPractice) {
+            today -> streakCount
+            yesterday -> streakCount + 1
+            else -> 1
+        }
+        val dayCount = prefs.getInt("practice_$today", 0) + 1
+        prefs.edit().putInt("streak_count", newStreak).putString("last_practice_day", today)
+            .putInt("practice_$today", dayCount)
+            .putInt("total_sessions", newTotal).putInt("today_sessions", newToday)
             .putString("session_day", today).putInt("best_wpm", newBest)
             .putString("recent_history", (today + " • " + language + " • " + duration + "s • " + wpm + " WPM • " + accuracy + "%\n" + recentHistory).lineSequence().take(5).joinToString("\n")).apply()
         totalSessions = newTotal
         todaySessions = newToday
+        streakCount = newStreak
+        weeklyCounts = (6 downTo 0).map { offset ->
+            val dayCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }
+            val key = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(dayCal.time)
+            prefs.getInt("practice_$key", 0)
+        }
         bestWpm = newBest
         recentHistory = prefs.getString("recent_history", "") ?: recentHistory
         sessionSaved = true
@@ -136,8 +161,8 @@ fun TypingMasterApp() {
             TextButton(onClick = { darkMode = !darkMode; prefs.edit().putBoolean("dark_mode", darkMode).apply() }) { Text(if (darkMode) "Switch to Light Mode" else "Switch to Dark Mode") }
             Spacer(Modifier.height(24.dp))
             Text("LET’S IMPROVE TODAY", color = DeepPink, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-            Text("Every word makes you better.", color = Ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-            Text("Build speed, accuracy and confidence — one session at a time.", color = Muted, fontSize = 14.sp)
+            Text("Every word makes you better.", color = ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            Text("Build speed, accuracy and confidence — one session at a time.", color = muted, fontSize = 14.sp)
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 MetricCard("WPM", wpm.toString(), Icons.Default.Speed, Modifier.weight(1f))
@@ -157,7 +182,33 @@ fun TypingMasterApp() {
                             Text(todaySessions.toString() + " / 3 sessions", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    LinearProgressIndicator(progress = { (todaySessions / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Pink, trackColor = SoftPink)
+                    LinearProgressIndicator(progress = { (todaySessions / 3f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(5.dp), color = Pink, trackColor = softAccent)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.fillMaxWidth().padding(15.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("🔥", fontSize = 22.sp)
+                        Spacer(Modifier.width(9.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Daily streak", color = ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Practice on consecutive days to grow your streak.", color = muted, fontSize = 11.sp)
+                        }
+                        Text("$streakCount days", color = DeepPink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text("LAST 7 DAYS", color = muted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(9.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.Bottom) {
+                        weeklyCounts.forEachIndexed { index, count ->
+                            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                                Text(if (count > 0) count.toString() else "·", color = muted, fontSize = 10.sp)
+                                Box(Modifier.fillMaxWidth().height((10 + count.coerceAtMost(5) * 9).dp).background(if (count > 0) Pink else softAccent, RoundedCornerShape(6.dp)))
+                                Text(listOf("M","T","W","T","F","S","S")[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + index) % 7], color = muted, fontSize = 9.sp)
+                            }
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(22.dp))
@@ -187,7 +238,7 @@ fun TypingMasterApp() {
                 listOf(30, 60, 120).forEach { option ->
                     FilterChip(selected = duration == option, onClick = { duration = option; resetSession() },
                         label = { Text(option.toString() + " sec") },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = SoftPink, selectedLabelColor = DeepPink))
+                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = softAccent, selectedLabelColor = DeepPink))
                 }
             }
             Spacer(Modifier.height(18.dp))
@@ -202,7 +253,7 @@ fun TypingMasterApp() {
                     Spacer(Modifier.height(12.dp))
                     Text(target, fontSize = 18.sp, lineHeight = 29.sp, color = ink, fontWeight = FontWeight.Medium)
                     Spacer(Modifier.height(16.dp))
-                    HorizontalDivider(color = SoftPink)
+                    HorizontalDivider(color = softAccent)
                     Spacer(Modifier.height(14.dp))
                     Text("YOUR TYPING", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(8.dp))
@@ -255,7 +306,7 @@ fun TypingMasterApp() {
             Spacer(Modifier.height(20.dp))
             Text("RECENT PRACTICE", color = DeepPink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = panel), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
                     if (recentHistory.isBlank()) Text("Your completed tests will appear here.", color = Muted, fontSize = 12.sp)
                     else recentHistory.lineSequence().filter { it.isNotBlank() }.take(5).forEach { entry -> Text(entry, color = ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 5.dp)) }
@@ -264,7 +315,7 @@ fun TypingMasterApp() {
             Spacer(Modifier.height(12.dp))
             Text(totalSessions.toString() + " total practice sessions saved", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
-            Text("TYPING MASTER  •  VERSION 1.1.0", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("TYPING MASTER  •  VERSION 1.2.0", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -272,12 +323,12 @@ fun TypingMasterApp() {
 
 @Composable
 private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier) {
-    Card(modifier = modifier, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(modifier = modifier, shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(Modifier.padding(12.dp)) {
             Icon(icon, null, tint = Pink, modifier = Modifier.size(19.dp))
             Spacer(Modifier.height(9.dp))
-            Text(value, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-            Text(label, color = Muted, fontSize = 10.sp)
+            Text(value, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 10.sp)
         }
     }
 }
@@ -285,7 +336,7 @@ private fun MetricCard(label: String, value: String, icon: androidx.compose.ui.g
 @Composable
 private fun LanguageButton(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = modifier.height(48.dp), shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Pink else Color.White, contentColor = if (selected) Color.White else Ink),
+        colors = ButtonDefaults.buttonColors(containerColor = if (selected) Pink else MaterialTheme.colorScheme.surface, contentColor = if (selected) Color.White else MaterialTheme.colorScheme.onSurface),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = if (selected) 3.dp else 0.dp)
     ) { Text(label, fontWeight = FontWeight.Bold) }
 }
