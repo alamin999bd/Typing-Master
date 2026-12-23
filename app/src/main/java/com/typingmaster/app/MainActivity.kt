@@ -121,12 +121,12 @@ fun TypingMasterApp() {
     MaterialTheme(colorScheme = if (darkMode) darkColorScheme(primary = Pink, secondary = DeepPink, background = pageBg, surface = panel, onSurface = ink) else lightColorScheme(primary = Pink, secondary = DeepPink, background = pageBg, surface = panel, onSurface = ink)) {
         Column(Modifier.fillMaxSize().background(pageBg).verticalScroll(rememberScrollState()).padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = RoundedCornerShape(16.dp), color = SoftPink) {
+                Surface(shape = RoundedCornerShape(16.dp), color = softAccent) {
                     Icon(Icons.Default.Keyboard, null, tint = DeepPink, modifier = Modifier.padding(12.dp).size(27.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Typing Master", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+                    Text("Typing Master", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = ink)
                     Text("Your daily typing workout", color = muted, fontSize = 12.sp)
                 }
                 Surface(color = Color(0xFFE8F7EF), shape = RoundedCornerShape(30.dp)) {
@@ -145,7 +145,7 @@ fun TypingMasterApp() {
                 MetricCard("Time", seconds.toString() + " s", Icons.Default.Timer, Modifier.weight(1f))
             }
             Spacer(Modifier.height(12.dp))
-            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+            Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = panel)) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(15.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
@@ -219,7 +219,7 @@ fun TypingMasterApp() {
                         textStyle = androidx.compose.ui.text.TextStyle(color = ink, fontSize = 17.sp, lineHeight = 27.sp),
                         decorationBox = { inner ->
                             Box {
-                                if (typed.isEmpty()) Text("Start typing here…", color = Color.LightGray, fontSize = 16.sp)
+                                if (typed.isEmpty()) Text("Start typing here…", color = muted, fontSize = 16.sp)
                                 inner()
                             }
                         })
@@ -242,7 +242,7 @@ fun TypingMasterApp() {
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = SoftPink), shape = RoundedCornerShape(20.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = softAccent), shape = RoundedCornerShape(20.dp)) {
                 Row(Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("✦", color = DeepPink, fontSize = 25.sp)
                     Spacer(Modifier.width(12.dp))
