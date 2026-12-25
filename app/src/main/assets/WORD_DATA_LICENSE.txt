@@ -1,0 +1,7 @@
+Word lists: FrequencyWords by Hermit Dave
+https://github.com/hermitdave/FrequencyWords
+Source: content/2018/en/en_50k.txt and content/2018/bn/bn_50k.txt
+Based on OpenSubtitles 2018: https://opus.nlpl.eu/OpenSubtitles2018.php
+License: Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+Changes: selected first 10,000 distinct filtered words per language, removed frequency counts, normalized to NFC. These word lists are distributed under CC BY-SA 4.0.
