@@ -50,7 +50,7 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Added launcher icon and Refresh control for Bangla and English passages at three difficulty levels (8 passages per combination). Refresh excludes the current passage and resets the session.
 - Release signing uses existing workflow and secrets. Build verification and device testing pending.
 
-## 2.0.0 — bilingual generator (in progress)
+## 2.0.0 — bilingual generator
 - Offline word banks by language and difficulty; randomized two-sentence template generator.
 - Refresh generates a new passage, excluding the previous passage.
 - Custom text mode saves up to 2,000 characters locally.
@@ -58,4 +58,7 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Existing app ID and signing workflow retained.
 - Current banks are a starter set, not 10,000 words per language. Templates are not a full natural-language generator.
 - Existing metrics use UTF-16 character positions; Bengali grapheme-aware scoring still needs implementation and validation.
-- Build verification and device testing pending.
+- GitHub Actions run 51705555736 succeeded for commit 36ebb73fd51d45c48610dc5b74a555c6785d12b8; debug, release and source artifacts produced.
+- Bengali scoring now uses NFC normalization and approximate grouping of marks/virama; full grapheme correctness and physical device testing remain unverified.
+- Remaining: expand licensed word banks toward 10,000 per language; validate adaptive practice and custom text on device; verify final release installation and scoring.
+- Artifacts: https://github.com/alamin999bd/Typing-Master/actions/runs/51705555736 (download before expiry).
