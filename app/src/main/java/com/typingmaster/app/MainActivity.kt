@@ -137,7 +137,7 @@ fun TypingMasterApp() {
             .putInt("practice_$today", dayCount)
             .putInt("total_sessions", newTotal).putInt("today_sessions", newToday)
             .putString("session_day", today).putInt("best_wpm", newBest)
-            .putString("recent_history", (today + " • " + language + " • " + duration + "s • " + wpm + " WPM • " + accuracy + "%\n" + recentHistory).lineSequence().take(5).joinToString("\n")).apply()
+            .putString("recent_history", (today + " • " + language + " • " + duration + "s • " + finalWpm + " WPM • " + finalAccuracy + "%\n" + recentHistory).lineSequence().take(5).joinToString("\n")).apply()
         totalSessions = newTotal
         todaySessions = newToday
         streakCount = newStreak
@@ -158,6 +158,7 @@ fun TypingMasterApp() {
             if (seconds >= duration) {
                 running = false
                 saveSession()
+                focusManager.clearFocus()
             }
         }
     }
