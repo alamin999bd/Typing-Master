@@ -4,6 +4,13 @@ import kotlin.random.Random
 
 /** Offline practice generator. Templates keep word order meaningful. */
 internal object PracticeBank {
+    private var englishWords: List<String> = emptyList()
+    private var banglaWords: List<String> = emptyList()
+    fun initialize(context: android.content.Context) {
+        fun load(name: String): List<String> = context.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readLines() }
+        englishWords = load("words_en.txt")
+        banglaWords = load("words_bn.txt")
+    }
     private fun words(s: String) = s.split(" ").filter { it.isNotBlank() }.distinct()
     private val en = mapOf(
         "Beginner" to words("sun moon tree river bird flower book school friend home garden water rain sky light day night road field house food milk rice apple mango green blue red small big happy calm read write play walk sit stand learn sing draw look listen open close come go eat drink morning evening family mother father brother sister child teacher student table chair paper pen bag door window boat fish hill rain cloud wind cat dog goat cow duck hen frog bee ant butterfly leaf grass seed fruit orange banana lemon coconut potato tomato carrot onion salt sugar bread egg tea cup plate spoon fork knife box ball kite toy doll clock sock shoe shirt hat coat raincoat park pond lake sea sand stone rock bridge bus car train bike truck plane road path town city farm shop market doctor nurse hospital park smile laugh cry jump run swim fly climb carry wash cook bake cut draw paint count read write speak say ask tell give take find make help wait stop start move turn sit stand sleep wake clean share call think know want need love like বিড়াল কুকুর ছাগল গরু হাঁস মুরগি ব্যাঙ মৌমাছি পিঁপড়া প্রজাপতি পাতা ঘাস বীজ ফল কমলা কলা লেবু নারকেল আলু টমেটো গাজর পেঁয়াজ লবণ চিনি রুটি ডিম চা কাপ থালা চামচ বাক্স বল ঘুড়ি পুতুল ঘড়ি জুতা জামা টুপি মাঠ পুকুর হ্রদ সাগর বালু পাথর সেতু বাস গাড়ি ট্রেন সাইকেল শহর বাজার দোকান কৃষক ডাক্তার নার্স হাসপাতাল হাসি কান্না দৌড় সাঁতার খেলা ঘুম জাগা রান্না আঁকা গোনা বলা শোনা দেওয়া নেওয়া খোঁজা সাহায্য অপেক্ষা শুরু শেষ চলা ফেরা বসা দাঁড়ানো"),
@@ -38,6 +45,22 @@ internal object PracticeBank {
     private val simpleEn = listOf("The %s is near the %s.", "I see a %s near the %s.", "The %s and the %s are here.")
     private val simpleBn = listOf("%s আর %s এখানে আছে।", "আমি %s আর %s দেখি।", "আজ %s আর %s নিয়ে লিখি।")
     fun generate(language: String, level: String, weak: List<String> = emptyList(), previous: String = ""): String {
+        val full = if (language == "বাংলা") banglaWords else englishWords
+        val pool = when (level) {
+            "Beginner" -> full.take(2000)
+            "Intermediate" -> full.drop(1500).take(4000)
+            else -> full.drop(5000)
+        }
+        if (pool.size >= 4 && Random.nextInt(4) != 0) {
+            val validWeak = weak.filter { it in full }
+            var result: String
+            do {
+                val picked = pool.shuffled().take(8).toMutableList()
+                if (validWeak.isNotEmpty()) picked[0] = validWeak.random()
+                result = picked.joinToString(" ")
+            } while (result == previous)
+            return result
+        }
         val base = (if (language == "বাংলা") bn else en)[level].orEmpty().ifEmpty { if (language == "বাংলা") bn.getValue("Beginner") else en.getValue("Beginner") }
         val bank = (base + (if (language == "বাংলা") extraBn else extraEn)[level].orEmpty()).distinct()
         val templates = if (language == "বাংলা") (if (level == "Beginner") simpleBn + banglaTemplates else banglaTemplates)
