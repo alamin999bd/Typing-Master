@@ -49,3 +49,13 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 ## 1.3.0 — Random practice update
 - Added launcher icon and Refresh control for Bangla and English passages at three difficulty levels (8 passages per combination). Refresh excludes the current passage and resets the session.
 - Release signing uses existing workflow and secrets. Build verification and device testing pending.
+
+## 2.0.0 — bilingual generator (in progress)
+- Offline word banks by language and difficulty; randomized two-sentence template generator.
+- Refresh generates a new passage, excluding the previous passage.
+- Custom text mode saves up to 2,000 characters locally.
+- Words with typing errors are counted locally and preferentially sampled when available.
+- Existing app ID and signing workflow retained.
+- Current banks are a starter set, not 10,000 words per language. Templates are not a full natural-language generator.
+- Existing metrics use UTF-16 character positions; Bengali grapheme-aware scoring still needs implementation and validation.
+- Build verification and device testing pending.
