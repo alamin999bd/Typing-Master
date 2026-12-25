@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Keyboard
@@ -53,6 +57,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun TypingMasterApp() {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val prefs = remember { context.getSharedPreferences("typing_master_stats", Context.MODE_PRIVATE) }
     var language by remember { mutableStateOf("English") }
     var difficulty by remember { mutableStateOf(prefs.getString("difficulty", "Beginner") ?: "Beginner") }
@@ -283,13 +288,18 @@ fun TypingMasterApp() {
                     Spacer(Modifier.height(10.dp))
                     Text("YOUR TYPING", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(8.dp))
-                    BasicTextField(value = typed, onValueChange = { value ->
+                    BasicTextField(value = typed, enabled = !sessionSaved && seconds < duration,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (typed.isNotEmpty() && !sessionSaved) { running = false; saveSession(); focusManager.clearFocus() }
+                        }), onValueChange = { value ->
                         if (!sessionSaved && TypingMetrics.clusters(value).size <= TypingMetrics.clusters(target).size) {
                             typed = value
                             if (value.isNotEmpty()) running = true
                             if (TypingMetrics.normalize(value) == TypingMetrics.normalize(target)) {
                                 running = false
                                 saveSession(value)
+                                focusManager.clearFocus()
                             }
                         }
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 92.dp),
@@ -301,7 +311,7 @@ fun TypingMasterApp() {
                             }
                         })
                     Spacer(Modifier.height(10.dp))
-                    Text("Level: " + difficulty + " • " + errors.toString() + " errors  •  " + typed.length + "/" + target.length + " characters", color = Muted, fontSize = 11.sp)
+                    Text("Level: " + difficulty + " • " + errors.toString() + " errors  •  " + score.typed + "/" + score.total + " characters", color = Muted, fontSize = 11.sp)
                     Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { resetSession() }, colors = ButtonDefaults.buttonColors(containerColor = Pink), shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) { Text("Restart") }
@@ -311,6 +321,14 @@ fun TypingMasterApp() {
                         }, shape = RoundedCornerShape(13.dp), modifier = Modifier.weight(1f)) {
                             Text(if (running) "Pause" else if (seconds > 0) "Resume" else "Start")
                         }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Button(onClick = {
+                        running = false
+                        saveSession()
+                        focusManager.clearFocus()
+                    }, enabled = typed.isNotEmpty() && !sessionSaved, modifier = Modifier.fillMaxWidth()) {
+                        Text("Finish / Done")
                     }
                     if (sessionSaved) {
                         Spacer(Modifier.height(12.dp))
