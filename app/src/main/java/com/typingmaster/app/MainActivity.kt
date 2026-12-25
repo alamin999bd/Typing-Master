@@ -41,6 +41,7 @@ private val SurfaceBg = Color(0xFFFFF8FB)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PracticeBank.initialize(this)
         setContent { TypingMasterApp() }
     }
 }
