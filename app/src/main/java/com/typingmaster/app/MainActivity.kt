@@ -327,6 +327,8 @@ fun TypingMasterApp() {
             Spacer(Modifier.height(12.dp))
             Text(totalSessions.toString() + " total practice sessions saved", color = Muted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
+            Text("Word lists: FrequencyWords by Hermit Dave · CC BY-SA 4.0", color = muted, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text("github.com/hermitdave/FrequencyWords · creativecommons.org/licenses/by-sa/4.0/", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Text("TYPING MASTER  •  VERSION 2.0.0", color = muted, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(16.dp))
         }
