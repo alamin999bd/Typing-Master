@@ -62,3 +62,8 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Bengali scoring now uses NFC normalization and approximate grouping of marks/virama; full grapheme correctness and physical device testing remain unverified.
 - Remaining: expand licensed word banks toward 10,000 per language; validate adaptive practice and custom text on device; verify final release installation and scoring.
 - Artifacts: https://github.com/alamin999bd/Typing-Master/actions/runs/51705555736 (download before expiry).
+
+## Launcher icon refresh
+- Replaced the pink launcher vector with a navy and teal keyboard mark.
+- Existing app ID and signing setup unchanged.
+- Build verification for this change is required; physical device validation remains pending.
