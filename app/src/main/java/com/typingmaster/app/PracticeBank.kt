@@ -51,36 +51,15 @@ internal object PracticeBank {
             "Intermediate" -> full.drop(1500).take(4000)
             else -> full.drop(5000)
         }
-        if (pool.size >= 4 && Random.nextInt(4) != 0) {
-            val validWeak = weak.filter { it in full }
-            var result: String
-            do {
-                val picked = pool.shuffled().take(8).toMutableList()
-                if (validWeak.isNotEmpty()) picked[0] = validWeak.random()
-                result = picked.joinToString(" ")
-            } while (result == previous)
-            return result
-        }
-        val base = (if (language == "বাংলা") bn else en)[level].orEmpty().ifEmpty { if (language == "বাংলা") bn.getValue("Beginner") else en.getValue("Beginner") }
-        val bank = (base + (if (language == "বাংলা") extraBn else extraEn)[level].orEmpty()).distinct()
-        val templates = if (language == "বাংলা") (if (level == "Beginner") simpleBn + banglaTemplates else banglaTemplates)
-                        else (if (level == "Beginner") simpleEn + englishTemplates else englishTemplates)
+        val fallback = (if (language == "বাংলা") bn else en).getValue("Beginner")
+        val available = pool.ifEmpty { fallback }
+        val validWeak = weak.filter { it in full }
         var result: String
-        var attempts = 0
         do {
-            val candidates = weak.filter { word ->
-                word.isNotBlank() && word.all { ch -> ch.isLetter() || Character.getType(ch) == Character.NON_SPACING_MARK.toInt() || Character.getType(ch) == Character.COMBINING_SPACING_MARK.toInt() } &&
-                    (if (language == "বাংলা") word.any { it in '\u0980'..'\u09FF' } else word.all { it in 'a'..'z' || it in 'A'..'Z' })
-            }
-            val a = if (candidates.isNotEmpty() && Random.nextBoolean()) candidates.random() else bank.random()
-            val b = bank.filter { it != a }.random()
-            val c = bank.filter { it != a && it != b }.random()
-            val d = bank.filter { it != a && it != b && it != c }.random()
-            val t1 = templates.random()
-            val t2 = templates.random()
-            result = t1.format(a, b) + " " + t2.format(c, d)
-            attempts++
-        } while (result == previous && attempts < 10)
+            val picked = available.shuffled().take(8).toMutableList()
+            if (validWeak.isNotEmpty() && picked.isNotEmpty()) picked[0] = validWeak.random()
+            result = picked.joinToString(" ")
+        } while (result == previous && available.size > 1)
         return result
     }
 }
