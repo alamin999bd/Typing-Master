@@ -95,21 +95,24 @@ fun TypingMasterApp() {
         running = false
         sessionSaved = false
     }
-    fun saveSession() {
-        if (sessionSaved || typed.isEmpty()) return
+    fun saveSession(input: String = typed) {
+        val finalScore = TypingMetrics.score(input, target)
+        val finalAccuracy = if (finalScore.typed == 0) 100 else finalScore.correct * 100 / finalScore.typed
+        val finalWpm = if (seconds == 0) 0 else ((finalScore.correct / 5.0) / (seconds / 60.0)).toInt()
+        if (sessionSaved || input.isEmpty()) return
         val wordPattern = Regex("[\\p{L}\\p{M}]+")
         wordPattern.findAll(target).forEach { match ->
             val word = match.value
             val start = match.range.first
             val end = match.range.last + 1
-            if (start < typed.length && (start until minOf(end, typed.length)).any { typed[it] != target[it] }) {
+            if (start < input.length && (start until minOf(end, input.length)).any { input[it] != target[it] }) {
                 val key = "weak_${language}_$word"
                 prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply()
             }
         }
         val newTotal = totalSessions + 1
         val newToday = if (prefs.getString("session_day", "") == today) todaySessions + 1 else 1
-        val newBest = maxOf(bestWpm, wpm)
+        val newBest = maxOf(bestWpm, finalWpm)
         val lastPractice = prefs.getString("last_practice_day", "") ?: ""
         val yesterdayCal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -1) }
         val yesterday = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(yesterdayCal.time)
@@ -271,7 +274,7 @@ fun TypingMasterApp() {
                             if (value.isNotEmpty()) running = true
                             if (TypingMetrics.normalize(value) == TypingMetrics.normalize(target)) {
                                 running = false
-                                saveSession()
+                                saveSession(value)
                             }
                         }
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 92.dp),
