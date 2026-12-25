@@ -83,9 +83,10 @@ fun TypingMasterApp() {
         mutableStateOf(PracticeBank.generate(language, difficulty, weakWords(prefs, language)))
     }
     val target = if (customMode && customText.isNotBlank()) customText.trim() else generated
-    val correct = typed.indices.count { it < target.length && typed[it] == target[it] }
-    val errors = typed.length - correct
-    val accuracy = if (typed.isEmpty()) 100 else correct * 100 / typed.length
+    val score = TypingMetrics.score(typed, target)
+    val correct = score.correct
+    val errors = score.errors
+    val accuracy = if (score.typed == 0) 100 else correct * 100 / score.typed
     val wpm = if (seconds == 0) 0 else ((correct / 5.0) / (seconds / 60.0)).toInt()
 
     fun resetSession() {
@@ -265,10 +266,10 @@ fun TypingMasterApp() {
                     Text("YOUR TYPING", color = Muted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(8.dp))
                     BasicTextField(value = typed, onValueChange = { value ->
-                        if (!sessionSaved && value.length <= target.length) {
+                        if (!sessionSaved && TypingMetrics.clusters(value).size <= TypingMetrics.clusters(target).size) {
                             typed = value
                             if (value.isNotEmpty()) running = true
-                            if (value.length == target.length) {
+                            if (TypingMetrics.normalize(value) == TypingMetrics.normalize(target)) {
                                 running = false
                                 saveSession()
                             }
