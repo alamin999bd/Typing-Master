@@ -67,3 +67,9 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Replaced the pink launcher vector with a navy and teal keyboard mark.
 - Existing app ID and signing setup unchanged.
 - Build verification for this change is required; physical device validation remains pending.
+
+## Subsequent work
+- Refreshed launcher icon (navy/teal); build #37 release, debug and source succeeded.
+- Added JVM scoring regression tests; build #40 succeeded with testDebugUnitTest, release and source.
+- Expanded original bilingual word lists and allow valid weak words from outside the current level bank in generated practice.
+- Still below 10,000 words per language. New build verification pending; physical phone tests pending.
