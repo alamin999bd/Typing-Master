@@ -72,4 +72,8 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Refreshed launcher icon (navy/teal); build #37 release, debug and source succeeded.
 - Added JVM scoring regression tests; build #40 succeeded with testDebugUnitTest, release and source.
 - Expanded original bilingual word lists and allow valid weak words from outside the current level bank in generated practice.
-- Still below 10,000 words per language. New build verification pending; physical phone tests pending.
+- Added 10,000 distinct filtered FrequencyWords entries per language in offline assets; CC BY-SA 4.0 attribution in app and WORD_DATA_LICENSE.txt. Lists are frequency-based, not individually curated for educational suitability.
+- Level-based sampling uses frequency bands, with weak-word injection and previous-passage exclusion.
+- Build #49 (commit 36669866c1ca91589fe2339c4deb1d9f9ed9fb56) succeeded: debug with unit tests, signed release, source ZIP.
+- Artifacts: https://github.com/alamin999bd/Typing-Master/actions/runs/51711349536
+- Physical phone tests remain pending. Bengali grapheme scoring is approximate.
