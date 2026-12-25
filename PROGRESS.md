@@ -77,3 +77,11 @@ A failed build must be fixed before proceeding. Do not claim the app is device-t
 - Build #49 (commit 36669866c1ca91589fe2339c4deb1d9f9ed9fb56) succeeded: debug with unit tests, signed release, source ZIP.
 - Artifacts: https://github.com/alamin999bd/Typing-Master/actions/runs/51711349536
 - Physical phone tests remain pending. Bengali grapheme scoring is approximate.
+
+## Practice UI and reading update
+- Active target word highlighted based on typed word position; completed words colored by NFC comparison.
+- WPM, accuracy and time left moved next to typing input.
+- Mixed, Words, Stories, History, World and Science topics; original short bilingual passages.
+- Word drills use language-specific banks without random sentence templates.
+- Dark mode text contrast improved in practice tip.
+- Build verification and physical phone testing pending. Current word tracking uses whitespace boundaries; Bengali IME behavior and keyboard visibility require device tests.
